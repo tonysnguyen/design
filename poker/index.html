@@ -64,9 +64,10 @@
 .tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px}
 .tools select{font:15px Georgia;color:#ffedc6;background:#19382b;border:1px solid #b89a60;padding:11px;border-radius:4px}
 @media(max-width:720px){
-#wall{display:flex;flex-flow:row nowrap;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scroll-padding-inline:14px;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#efd4a1 #674229;gap:14px;padding:19px 14px;margin:15px 0 18px}
-#wall .print{flex:0 0 clamp(126px,calc((100% - 28px)/3),155px);width:auto;min-width:0;scroll-snap-align:start;font-size:13px;padding:9px 5px 0}
+#wall{gap:42px 9px;padding:42px 10px 18px;margin:15px 0 18px}
+#wall .print{min-width:0;padding:8px 4px 0;font-size:clamp(10px,2.9vw,14px)}
 #wall .print span{padding:6px 0}
+
 }
 
 .photosHead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:30px;border-top:1px solid #ba93565c;padding-top:22px}
@@ -106,6 +107,20 @@ html.hosted .tools,html.hosted .photosHead .add{display:none}#calendar{row-gap:0
 #save summary{background:transparent;color:#514632;padding:14px 8px;margin:auto;font:500 14px/18px Arial;min-height:46px}
 #save summary:hover{text-decoration:underline;text-underline-offset:4px}
 #save a,#save p{max-width:380px;margin-inline:auto}
+#wall{padding-top:56px;row-gap:54px}
+#wall .lastSticker{position:absolute;top:-37px;left:50%;transform:translateX(-50%) rotate(-3deg);white-space:nowrap;background:#f3ca76;color:#43250e;font:800 11px/1 Arial;text-transform:uppercase;letter-spacing:1.4px;padding:8px 12px;border-radius:3px;box-shadow:0 2px 4px #28130370,inset 0 0 0 2px #ffe1a7;margin:0}
+@media(max-width:720px){
+#wall{padding-top:42px;row-gap:42px}
+#wall .lastSticker{font-size:clamp(9px,2.5vw,11px);letter-spacing:.5px;padding:6px 5px;top:-29px}
+#wall .print .stub em{font-size:clamp(11px,3vw,14px);margin-top:2px}
+#wall .stub{font-size:15px}
+#wall .print>span:last-child{white-space:normal;line-height:1.25}
+}
+#wall{flex-flow:row wrap;justify-content:flex-end}
+#wall .print{flex:0 0 min(165px,calc((100% - 36px)/3));min-width:0;width:auto}
+@media(max-width:720px){#wall .print{flex-basis:min(158px,calc((100% - 18px)/3))}}
+@media(max-width:360px){#wall .print>span:last-child{font-family:Georgia,serif}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 </style>
 <header><div class=brand><svg viewBox="0 0 64 54" aria-hidden=true><g id=logo><g transform="rotate(-19 24 28)"><rect x=7 y=6 width=28 height=40 rx=3 fill="#ffedc7"/><text x=10 y=24 fill="#ad3325" font-size=19>♥</text></g><g transform="rotate(12 35 25)"><rect x=23 y=4 width=28 height=40 rx=3 fill="#fff6df" stroke="#976936"/><text x=27 y=26 fill="#18241e" font-size=23>♠</text></g><circle cx=46 cy=38 r=14 fill="#982f23" stroke="#eec381"/><circle cx=46 cy=38 r=11 stroke="#fff1cd" stroke-width=5 stroke-dasharray="4 4.64" fill=none/><circle cx=46 cy=38 r=7 stroke="#edbf77" fill=none/></g></svg>Poker Night</div><nav><a href="#calendar">Calendar</a><a href="#past">Past events</a></nav></header>
 <main id=next><small>♦ &nbsp; Texas Hold’em &nbsp; ♦</small><h1>Poker Night</h1><small id=label></small><h2 id=date></h2><p id=time></p>
@@ -189,15 +204,21 @@ cursor=day(date);
 cursor.setDate(1);
 move(0);
 el('day-'+date).focus({preventScroll:true});
-el('calendar').scrollIntoView({block:'center'});
+el('calendar').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'center'});
 }
 move(0);
 
 const album=JSON.parse(el('album').textContent), wall=el('wall'), panel=el('details');
-const folders={"2026-07-11": "July 11, 2026", "2026-09-05": "Sept 5, 2026", "2026-12-26": "Dec 26, 2026", "2027-01-23": "Jan 23, 2027"};
+const folders={"2026-07-11": "2026-07-11", "2026-09-05": "2026-09-05", "2026-12-26": "2026-12-26", "2027-01-23": "2027-01-23"};
 function indexPhotos(paths){
+for(const path of paths){
+ const date=typeof path==='string'&&path.match(/^photos\/(\d{4}-\d\d-\d\d)\/[^/]+\.(?:jpe?g|png|webp|gif|avif)$/i)?.[1];
+ if(!date||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date)continue;
+ folders[date]=date;
+ if(date<today&&!pastGames.some(g=>g.date===date))pastGames.push({date,players:[]});
+}
 for(const [date,folder] of Object.entries(folders)){
-const matches=paths.filter(p=>typeof p==='string'&&p.startsWith('dates/'+folder+'/')&&p.split('/').length===3&&/\.(jpe?g|png|webp|gif|avif)$/i.test(p));
+const matches=paths.filter(p=>typeof p==='string'&&p.startsWith('photos/'+folder+'/')&&p.split('/').length===3&&/\.(jpe?g|png|webp|gif|avif)$/i.test(p));
 matches.sort((a,b)=>a.localeCompare(b,'en',{numeric:true,sensitivity:'base'}));
 const urls=matches.map(p=>p.split('/').map(encodeURIComponent).join('/'));
 album[date]=[...new Set([...urls,...(album[date]||[])])];
@@ -208,11 +229,13 @@ let selected=-1;
 function winner(g){return g.split?'Tony &amp; Jayson':g.players[0]||'Game night'}
 el('photoDate').innerHTML=pastGames.map((g,i)=>'<option value="'+i+'">'+fmt(day(g.date))+'</option>').join('');
 function render(){
-wall.innerHTML=pastGames.map((g,i)=>({g,i})).sort((a,b)=>a.g.date.localeCompare(b.g.date)).map(({g,i})=>{
+
+wall.innerHTML=pastGames.map((g,i)=>({g,i})).sort((a,b)=>a.g.date.localeCompare(b.g.date)).map(({g,i},position)=>{
 const photos=album[g.date]||[];
 const caption=day(g.date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
-return [photos[0]].map((src,j)=>'<button class="print" data-event="'+i+'" data-index="'+j+'" aria-controls="details" aria-expanded="'+(selected===i)+'" onclick="openNight('+i+','+j+')">'+(src?'<img src="'+src+'" alt="Poker night photo '+(j+1)+'">':'<span class="stub">♠<em>'+winner(g)+'</em></span>')+'<span>'+caption+'</span></button>').join('');
+return [photos[0]].map((src,j)=>'<button class="print" data-event="'+i+'" data-index="'+j+'" aria-controls="details" aria-expanded="'+(selected===i)+'" onclick="openNight('+i+','+j+')">'+(position===pastGames.length-1?'<strong class="lastSticker">Last event</strong>':'')+(src?'<img src="'+src+'" alt="Poker night photo '+(j+1)+'">':'<span class="stub">♠<em>'+winner(g)+'</em></span>')+'<span>'+caption+'</span></button>').join('');
 }).join('');
+
 }
 let lastPhoto=0;
 function openNight(i,j=0){
@@ -222,9 +245,12 @@ panel.hidden=false;
 panel.innerHTML='<small>Game night</small><h3><a href="#calendar" onclick="event.preventDefault();showGame(pastGames['+i+'].date)">'+fmt(day(g.date))+'</a></h3><div class="row win"><span>'+winner(g)+'</span><b>♛ '+(g.players.length?(g.split?'Split pot':'Winner'):'Results pending')+'</b></div><small>Also at the table</small><div class="roster">'+g.players.slice(g.split?2:1).map(n=>'<span>'+n+'</span>').join('')+'</div><div class="photosHead"><h3>Photo library</h3><label class="add">＋ Add photos<input type=file multiple accept="image/*" onchange="addPhotos('+i+',Array.from(this.files),true);this.value=&quot;&quot;"></label></div>'+(photos.length?'<div class="libraryGrid">'+photos.map((src,k)=>'<button onclick="viewPhoto('+k+')" aria-label="Enlarge photo '+(k+1)+'"><img loading="lazy" src="'+src+'" alt=""></button>').join('')+'</div>':'<p>No photos yet.</p>')+'<div id="saveHere"></div><button class="back" onclick="closeNight()">Back to photo board ↑</button>';
 if(!g.players.length){panel.querySelector('.win').textContent='Results pending';panel.querySelector('.roster').previousElementSibling.remove();panel.querySelector('.roster').remove()}
 if(!el('download').hidden)showSave();
-panel.focus({preventScroll:true});panel.scrollIntoView({block:'start'})
+panel.focus({preventScroll:true});panel.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'})
 }
-function closeNight(){const button=wall.querySelector('[data-event="'+selected+'"][data-index="'+lastPhoto+'"]')||wall;selected=-1;panel.hidden=true;wall.querySelectorAll('[aria-expanded]').forEach(b=>b.setAttribute('aria-expanded','false'));button.focus();button.scrollIntoView({block:'center'})}
+function closeNight(){const button=wall.querySelector('[data-event="'+selected+'"][data-index="'+lastPhoto+'"]')||wall;selected=-1;const finish=()=>{if(selected===-1)panel.hidden=true;window.removeEventListener('scrollend',finish);clearTimeout(timer)};
+const timer=setTimeout(finish,1100);
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)finish();else window.addEventListener('scrollend',finish,{once:true});
+wall.querySelectorAll('[aria-expanded]').forEach(b=>b.setAttribute('aria-expanded','false'));button.focus({preventScroll:true});button.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'center'})}
 let current=0;
 const viewer=el('viewer');
 function viewPhoto(k){
@@ -266,7 +292,7 @@ const img=new Image();img.src=src;await img.decode();if(!list.includes(src))list
 render();saveCopy();el('status').textContent=(failed?failed+' photo(s) could not load. ':'')+'Save the updated site to keep your photos.';
 if(selected===i)openNight(i);
 else if(selected>=0)showSave();
-el(inside&&selected===i?'saveHere':'download').scrollIntoView({block:'center'})
+el(inside&&selected===i?'saveHere':'download').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'center'})
 }
 render();
 if(location.protocol!=='file:'){
@@ -275,7 +301,7 @@ if(location.protocol!=='file:'){
  if(!response.ok)throw Error('Photo index unavailable');
  return response.json()
  }).then(paths=>{
- indexPhotos(paths);render();if(selected>=0)openNight(selected);
+ indexPhotos(paths);move(0);render();if(selected>=0)openNight(selected);
  }).catch(()=>{el('status').textContent='Photo library unavailable. Please try again later.'});
 }
 </script></html>
