@@ -1,0 +1,1 @@
+Add JPG, JPEG, PNG, WebP, GIF or AVIF photos here. Start the cover filename with 00-. This text file keeps the folder visible on GitHub.

@@ -1,0 +1,19 @@
+---
+layout: null
+---
+{% assign prefix = page.path | remove_first: 'photos.json' | prepend: '/' %}
+[
+{% for file in site.static_files %}
+{% assign root = file.path | slice: 0, prefix.size %}
+{% if root == prefix %}
+{% assign relative = file.path | remove_first: prefix %}
+{% assign parts = relative | split: '/' %}
+{% if parts.size == 2 %}
+{% case parts.first %}
+{% when 'July 11, 2026', 'Sept 5, 2026', 'Dec 26, 2026', 'Jan 23, 2027' %}
+{{ relative | jsonify }},
+{% endcase %}
+{% endif %}
+{% endif %}
+{% endfor %}
+null]
