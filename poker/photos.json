@@ -8,8 +8,8 @@ layout: null
 {% if root == prefix %}
 {% assign relative = file.path | remove_first: prefix %}
 {% assign parts = relative | split: '/' %}
-{% if parts.size == 2 %}
-{% case parts.first %}
+{% if parts.size == 3 and parts.first == 'dates' %}
+{% case parts[1] %}
 {% when 'July 11, 2026', 'Sept 5, 2026', 'Dec 26, 2026', 'Jan 23, 2027' %}
 {{ relative | jsonify }},
 {% endcase %}
