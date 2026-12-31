@@ -268,3 +268,22 @@ h1 small{display:block;color:var(--muted);font-size:17px;letter-spacing:0;margin
  [data-section="homes"] #info .column:first-child .row{display:grid;gap:2px}
  [data-section="homes"] #info .column:first-child .row strong{text-align:left}
 }
+
+#specList .record-title{grid-column:1/-1;font-size:16px;font-weight:600;color:#282c33;margin:16px 0 4px}
+#specList .row span{min-width:0;flex-shrink:1}
+
+/* Keep the history switch visible as a single row on small screens. */
+.top strong{white-space:nowrap}
+@media(max-width:490px){
+ .switch a{min-width:0;padding-inline:clamp(9px,3vw,14px)}
+ .top .mark{display:none}
+ .top{gap:6px}
+}
+@media(max-width:360px){
+ .top strong{font-size:16px}
+ .switch a{font-size:13px;padding-inline:8px}
+}
+@media(max-width:310px){
+ .top{height:auto;flex-wrap:wrap;padding-block:10px;justify-content:center}
+ html{scroll-padding-top:100px}
+}

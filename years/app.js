@@ -82,7 +82,11 @@ function pick(i,y){
  $('#status').textContent=c.owned?'Current':isHome?(c.end?'Past rental':''):c.loss?'Totaled':c.totaled?'Sold · Totaled':c.trade?'Traded in':c.end?'Sold':'';
  $('#review').hidden=!c.note;
  $('#review').textContent=c.note||'';
- const date=(iso,year)=>iso?new Date(iso+'T12:00:00').toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'}):year??'';
+ const date=(iso,year)=>{
+  if(!iso)return year??'';
+  if(/^\d{4}-\d{2}$/.test(iso))return new Date(iso).toLocaleDateString('en-US',{year:'numeric',month:'long',timeZone:'UTC'});
+  return new Date(iso+'T12:00:00').toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'});
+ };
  const field=(label,value)=>{
   const row=document.createElement('div');row.className='row';
   row.append(Object.assign(document.createElement('span'),{textContent:label}),Object.assign(document.createElement('strong'),{textContent:value??''}));
@@ -154,9 +158,17 @@ function pick(i,y){
   ['Wheels',c.wheels],['Tires',c.tires],['Tire pressure',c.pressure],['Spring rate',c.springs],
   ['VIN'+(c.vinCheck?' (verify)':''),c.vin],['License plate',c.plate]
  ].filter(([,value])=>value);
- $('#specs').hidden=!specifications.length;
+ const oldRecords=c.recordNotes||[];
+ $('#specs').hidden=!specifications.length&&!oldRecords.length;
  $('#specs').open=false;
- $('#specList').replaceChildren(...specifications.map(item=>field(...item)));
+ const specList=$('#specList');
+ specList.replaceChildren(...specifications.map(item=>field(...item)));
+ if(oldRecords.length){
+  const title=document.createElement('h3');
+  title.textContent='Historical records';
+  title.className='record-title';
+  specList.append(title,...oldRecords.map(item=>field(...item)));
+ }
  }
  for(const b of document.querySelectorAll('[data-car]'))b.setAttribute('aria-pressed',Number(b.dataset.car)===current);
  for(const b of document.querySelectorAll('[data-year]'))b.setAttribute('aria-pressed',Number(b.dataset.year)===year);
