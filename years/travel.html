@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adventures</title>
+<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="travel.css?v=2">
+<script src="travel.js?v=4" defer></script>
+</head>
+<body data-section="travel">
+<header><div class="wrap top"><strong><i class="mark"></i>Adventures</strong><nav class="switch" aria-label="History">
+<a href="homes.html">Homes</a>
+<a href="index.html">Cars</a>
+<a href="travel.html" aria-current="page">Travel</a>
+</nav></div></header>
+<main>
+<section class="atlas" aria-label="World map of adventures">
+ <div class="world">
+  <img src="world.webp" alt="World map" width="3000" height="1269">
+  <div id="pins" role="group" aria-label="Destinations"></div>
+  <div id="places" hidden role="group" aria-label="Nearby destinations"></div>
+ </div>
+</section>
+<section class="wrap details adventure" aria-label="Selected adventure">
+ <div class="selection" aria-live="polite" aria-atomic="true">
+  <h1 id="destination"></h1>
+  <p id="location"></p>
+ </div>
+ <div class="story">
+  <div id="visits" role="group" aria-label="Visit years"></div>
+  <p id="memory"></p>
+ </div>
+ <div class="browse" role="group" aria-label="Browse adventures">
+  <button id="previous" aria-label="Previous adventure"></button>
+  <button id="next" aria-label="Next adventure"></button>
+ </div>
+</section>
+<section class="wrap timeline travel-history" aria-label="Travel timeline">
+ <div class="heading"><h2>Travel timeline</h2><span id="range"></span></div>
+ <div id="journeys"></div>
+</section>
+</main>
+</body>
+</html>
