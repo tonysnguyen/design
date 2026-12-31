@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rental Years</title>
+<link rel="stylesheet" href="style.css?v=10">
+<script src="homes.js?v=3" defer></script><script src="app.js?v=12" defer></script>
+</head>
+<body data-section="homes">
+<header><div class="wrap top"><strong><i class="mark"></i>Rental Years</strong><nav class="switch" aria-label="History">
+<a href="index.html">Cars</a>
+<a href="homes.html" aria-current="page">Homes</a>
+</nav></div></header>
+<section class="empty" aria-labelledby="empty-title" hidden>
+<div class="house" aria-hidden="true"><i></i></div>
+<h1 id="empty-title">No homes yet</h1>
+<p>Share your first address, move-in date and any photos in ChatGPT to start your rental timeline.</p>
+</section>
+<main hidden>
+<section class="hero" aria-label="Home lineup">
+<h1 aria-live="polite"></h1>
+<div class="lineup">
+<div id="stage" tabindex="0" aria-label="Swipe or use left and right keys to change home"></div>
+<button type="button" id="previousCar" class="step" aria-label="Previous home"></button>
+<button type="button" id="nextCar" class="step" aria-label="Next home"></button>
+</div>
+<div id="views" role="group" aria-label="Photo views" hidden></div>
+<div class="paging" id="dots"></div>
+</section>
+<section class="wrap timeline" aria-label="Rental timeline">
+<div class="heading"><h2>Rental timeline</h2><div class="timeline-tools"><span id="years"></span><button id="all" aria-haspopup="dialog"><i class="grid" aria-hidden="true"></i>All homes</button></div></div>
+<div id="chart"></div>
+</section>
+<section class="wrap details">
+<div class="heading"><h2>Rental details</h2><span id="status"></span></div>
+<p id="review" hidden></p>
+<div id="info"></div>
+<details id="specs" hidden><summary>Landlord details</summary><div id="specList"></div></details>
+</section>
+<section id="gallery" hidden class="wrap"><div class="heading"><h2>Photos</h2><span id="count"></span></div><div id="photos"></div></section>
+</main>
+<dialog id="chooser" aria-label="All homes"><div class="heading"><h2>All homes</h2><button aria-label="Close" class="close">×</button></div><div id="choices"></div></dialog>
+<dialog id="viewer" aria-label="Photo viewer"><button class="close" aria-label="Close">×</button><img alt=""><div class="view-nav"><button aria-label="Previous photo" id="prev">‹</button><span id="position" aria-live="polite"></span><button aria-label="Next photo" id="next">›</button></div></dialog>
+</body></html>
