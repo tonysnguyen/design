@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f7f6ef"><title>Amy’s Stride</title><meta name="description" content="Amy’s weekly Columbia gym journal and running log."><link rel="stylesheet" href="style.css"><script defer src="scenery.js"></script><script defer src="app.js"></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f7f6ef"><title>Stride</title><meta name="description" content="Amy’s weekly Columbia gym journal and running log."><link rel="stylesheet" href="style.css"><script defer src="scenery.js"></script><script defer src="app.js"></script></head>
 <body><main>
-<header><h1><i aria-hidden="true"></i>Amy’s Stride</h1><button id="year">Year</button></header>
+<header><h1><i aria-hidden="true"></i>Stride</h1><div><button id="journal-button">Journal</button> <button id="year">Year</button></div></header>
 <section class="hero"><div class="scene" aria-hidden="true"><canvas id="trail" width="360" height="115"></canvas><canvas id="runner" width="88" height="80"></canvas></div><div class="stats"><strong id="progress"></strong><b id="points"></b></div></section>
 <div class="week"><button id="prev" aria-label="Previous week">‹</button><button id="range" title="Return to today"></button><button id="today" aria-label="Go to today">Today</button><button id="next" aria-label="Next week">›</button></div>
 <nav id="days" aria-label="Choose day"></nav>
-<section id="detail"></section>
-<footer id="notice">Saved on this browser only · No device sync</footer>
+<button id="rewards" class="reward-item">Spend XP · Rewards</button><section id="detail"></section>
+<footer id="notice">Connecting to Firebase…</footer>
 </main>
 <dialog id="log"><header><h2>Year in review</h2><button id="close">Close</button></header><div id="entries"></div></dialog>
 <dialog id="finish" aria-labelledby="finish-title" aria-describedby="finish-message">
@@ -22,4 +22,4 @@
   <div id="confetti" aria-hidden="true"></div>
 </dialog>
 <div id="toast" role="status"></div>
-</body></html>
+<dialog id="shop"><header><h2>XP rewards</h2><button id="shop-close">Close</button></header><div id="shop-content"></div></dialog><dialog id="journal"><header><h2>Journal</h2><button id="journal-close">Close</button></header><div id="journal-content"></div></dialog><script type="module" src="firebase-sync.js"></script></body></html>

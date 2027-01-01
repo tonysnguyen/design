@@ -45,3 +45,6 @@
     100%{opacity:1;transform:translateY(0) scale(1)}
   }
 }
+.reward-item{display:block;width:100%;margin:8px 0;padding:12px;text-align:left;border:1px solid #d9d8ce;border-radius:12px;background:#fff;color:#24332e;font-weight:600}.reward-item:disabled{opacity:.5}#shop-content,#journal-content{padding:12px}#shop-content p,#journal-content p{overflow-wrap:anywhere}header h1{font-size:1.35rem}
+
+#shop-content .reward-item{display:grid;gap:8px;overflow:hidden}#shop-content .reward-item:disabled{opacity:1;color:#59645e}#shop-content .reward-photo{width:100%;height:clamp(140px,42vw,220px);object-fit:cover;object-position:center 45%;border-radius:8px;display:block}#shop-content progress{width:100%;height:8px;accent-color:#17765a}#shop-content small{font-weight:500;font-size:.8rem;color:#59645e}
