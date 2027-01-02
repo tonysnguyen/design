@@ -48,3 +48,21 @@
 .reward-item{display:block;width:100%;margin:8px 0;padding:12px;text-align:left;border:1px solid #d9d8ce;border-radius:12px;background:#fff;color:#24332e;font-weight:600}.reward-item:disabled{opacity:.5}#shop-content,#journal-content{padding:12px}#shop-content p,#journal-content p{overflow-wrap:anywhere}header h1{font-size:1.35rem}
 
 #shop-content .reward-item{display:grid;gap:8px;overflow:hidden}#shop-content .reward-item:disabled{opacity:1;color:#59645e}#shop-content .reward-photo{width:100%;height:clamp(140px,42vw,220px);object-fit:cover;object-position:center 45%;border-radius:8px;display:block}#shop-content progress{width:100%;height:8px;accent-color:#17765a}#shop-content small{font-weight:500;font-size:.8rem;color:#59645e}
+
+/* Available XP, with each marker set at the actual reward price. */
+.xp-meter{background:#e6efe6;border:1px solid #c5d9cb;border-radius:15px;padding:14px 16px;margin-bottom:14px;font-size:.9rem;line-height:1.35}
+.xp-summary{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 8px}
+.xp-summary strong{font-size:1.1rem;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.xp-summary span{font-weight:650;color:#175946;font-size:.85rem}
+.xp-track{position:relative;height:7px;background:#c7d7ce;border-radius:10px;margin:16px 8px 32px 0}
+.xp-fill{display:block;background:#167252;height:100%;border-radius:10px}
+.xp-marker{position:absolute;top:-3px;transform:translateX(-50%);font-size:.75rem;color:#42564c;text-align:center;font-variant-numeric:tabular-nums}
+.xp-marker::before{content:"";display:block;border-radius:50%;width:13px;height:13px;border:2px solid #6a8174;background:#f7f6ef;margin:0 auto 3px;box-sizing:border-box}
+.xp-marker[data-ready=true]{color:#13533d;font-weight:700}
+.xp-marker[data-ready=true]::before{background:#167252;border-color:#167252;box-shadow:0 0 0 2px #e6efe6}
+.xp-hint{font-weight:600}
+.xp-meter small{display:block;color:#445a4e;margin-top:5px;font-size:.82rem}
+#shop-content .reward-item[data-ready=true]{border-color:#8fbea4}
+#shop-content .reward-item[data-ready=true] small{font-weight:700;color:#146147}
+#shop-content .reward-item[data-ready=true] small::before{content:"✓ ";font-weight:800}
+@media(max-width:360px){.xp-meter{padding:12px}#shop-content{padding:8px 0}}

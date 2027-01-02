@@ -237,9 +237,108 @@ function drawRunner(phase=0,effort=0,reverse=false){
 render()
 
 window.strideRecords=()=>data;
-window.strideLoad=v=>{data=v;try{localStorage.setItem(storage,JSON.stringify(data))}catch{warn()}if(document.activeElement?.id!=='notes')render()};
+window.strideLoad=v=>{data=v;try{localStorage.setItem(storage,JSON.stringify(data))}catch{warn()}if(document.activeElement?.id!=='notes')render();window.strideRefreshWallet?.()};
 window.strideEarned=()=>Object.values(data).reduce((n,r)=>n+r.checks.filter(Boolean).length*10,0);
-const prizes=[['Favorite pastry',30],['Fresh Cups matcha ube tea',60],['Cheat meal',90],['Dinner date',180]];
-function shop(){const w=window.strideWallet?.()||{spent:0,history:[]},earned=window.strideEarned(),root=$('shop-content');root.replaceChildren();const p=document.createElement('p');p.textContent=`${earned} earned XP · ${earned-w.spent} available · ${w.spent} spent`;root.append(p);for(const [name,cost] of prizes){const b=document.createElement('button');b.className='reward-item';if(name==='Fresh Cups matcha ube tea'){const img=document.createElement('img');img.src='images/ube-matcha.webp';img.alt='Fresh Cups iced ube matcha with purple and green layers';img.className='reward-photo';b.append(img)}const title=document.createElement('span');title.textContent=`${name} · ${cost} XP`;b.append(title);const progress=document.createElement('progress');progress.max=cost;progress.value=Math.max(0,Math.min(cost,earned-w.spent));progress.setAttribute('aria-label','XP toward '+name);b.append(progress);const status=document.createElement('small');status.textContent=earned-w.spent>=cost?'Ready to redeem':`${Math.max(0,cost-(earned-w.spent))} XP to unlock`;b.append(status);b.disabled=earned-w.spent<cost;b.onclick=async()=>{if(!confirm('Redeem '+name+' for '+cost+' XP?'))return;b.disabled=true;try{if(!window.strideRedeem)throw Error('Cloud connection not ready');await window.strideRedeem(name,cost);reward('Reward redeemed!')}catch(e){reward(e.message)}finally{shop()}};root.append(b)}const h=document.createElement('h3');h.textContent='Redemption history';root.append(h);for(const r of [...w.history].reverse()){const p=document.createElement('p');p.textContent=r.name+' · '+r.cost+' XP · '+new Date(r.date).toLocaleDateString();root.append(p)}}
+const prizes=[
+  ['Favorite pastry',40],
+  ['Fresh Cups matcha ube tea',70],
+  ['Cheat meal',100],
+  ['Dinner date',200]
+];
+function walletMeter(earned,spent){
+  const available=earned-spent;
+  const ready=prizes.filter(([,price])=>price<=available);
+  const next=prizes.find(([,price])=>price>available);
+  const max=prizes.at(-1)[1];
+  const meter=document.createElement('section');
+  meter.className='xp-meter';
+  meter.setAttribute('aria-label','Spendable XP');
+  const summary=document.createElement('div');
+  summary.className='xp-summary';
+  const balance=document.createElement('strong');
+  balance.textContent=available+' XP available';
+  const unlocked=document.createElement('span');
+  unlocked.textContent=ready.length+' of '+prizes.length+' ready';
+  summary.append(balance,unlocked);
+  const track=document.createElement('div');
+  track.className='xp-track';
+  track.setAttribute('aria-hidden','true');
+  const fill=document.createElement('span');
+  fill.className='xp-fill';
+  fill.style.width=Math.max(0,Math.min(100,available/max*100))+'%';
+  track.append(fill);
+  for(const [,price] of prizes){
+    const tick=document.createElement('span');
+    tick.className='xp-marker';
+    tick.style.left=price/max*100+'%';
+    tick.dataset.ready=String(available>=price);
+    tick.textContent=price;
+    track.append(tick);
+  }
+  const hint=document.createElement('p');
+  hint.className='xp-hint';
+  hint.textContent=next ? (next[1]-available)+' XP to unlock '+next[0] : 'All rewards are ready to redeem.';
+  const totals=document.createElement('small');
+  totals.textContent=earned+' XP earned · '+spent+' XP spent';
+  meter.append(summary,track,hint,totals);
+  return meter;
+}
+let redeeming=false;
+function shop(){
+  const w=window.strideWallet?.();
+  const earned=window.strideEarned(),root=$('shop-content');
+  root.replaceChildren();
+  if(!w){
+    const message=document.createElement('p');
+    message.className='xp-meter';
+    message.textContent=window.strideWalletError?'Can’t load your XP balance. Check your connection and reload.':'Checking your XP balance…';
+    root.append(message);
+    return;
+  }
+  const available=earned-w.spent;
+  root.append(walletMeter(earned,w.spent));
+  for(const [name,cost] of prizes){
+    const b=document.createElement('button');
+    b.className='reward-item';
+    const ready=available>=cost;
+    b.dataset.ready=String(ready);
+    b.disabled=!ready||redeeming;
+    if(name==='Fresh Cups matcha ube tea'){
+      const img=document.createElement('img');
+      img.src='images/ube-matcha.webp';
+      img.alt='Fresh Cups iced ube matcha with purple and green layers';
+      img.className='reward-photo';
+      b.append(img);
+    }
+    const title=document.createElement('span');
+    title.textContent=name+' · '+cost+' XP';
+    const progress=document.createElement('progress');
+    progress.max=cost;
+    progress.value=Math.max(0,Math.min(cost,available));
+    progress.setAttribute('aria-label','XP toward '+name);
+    const status=document.createElement('small');
+    status.textContent=ready?'Ready to redeem':(cost-available)+' XP to unlock';
+    b.append(title,progress,status);
+    b.onclick=async()=>{
+      if(redeeming||!confirm('Redeem '+name+' for '+cost+' XP?'))return;
+      redeeming=true;
+      shop();
+      try{
+        await window.strideRedeem(name,cost);
+        reward('Reward redeemed!');
+      }catch(e){reward(e.message)}
+      finally{redeeming=false;shop()}
+    };
+    root.append(b);
+  }
+  const h=document.createElement('h3');
+  h.textContent='Redemption history';
+  root.append(h);
+  for(const r of [...w.history].reverse()){
+    const p=document.createElement('p');
+    p.textContent=r.name+' · '+r.cost+' XP · '+new Date(r.date).toLocaleDateString();
+    root.append(p);
+  }
+}
 window.strideRefreshWallet=()=>{if($('shop').open)shop()};$('rewards').onclick=()=>{shop();$('shop').showModal()};$('shop-close').onclick=()=>$('shop').close();
 $('journal-button').onclick=()=>{const root=$('journal-content');root.replaceChildren();for(const [k,r] of Object.entries(data).sort((a,b)=>b[0].localeCompare(a[0]))){if(!r.note?.trim())continue;const b=document.createElement('button');b.className='reward-item';b.textContent=k;const p=document.createElement('p');p.textContent=r.note;p.style.whiteSpace='pre-wrap';b.onclick=()=>{$('journal').close();const [y,m,d]=k.split('-').map(Number);show(date(y,m-1,d));$('notes').focus()};root.append(b,p)}if(!root.children.length)root.textContent='No journal entries yet.';$('journal').showModal()};$('journal-close').onclick=()=>$('journal').close();
