@@ -14,19 +14,69 @@
 <meta name="twitter:description" content="Move. Earn XP. Reward yourself.">
 <meta name="twitter:image" content="images/stride-share.jpg">
 <meta name="twitter:image:alt" content="Stride wordmark with three orange stripes on a light gray background.">
-<link rel="stylesheet" href="style.css"><script defer src="scenery.js"></script><script defer src="app.js"></script></head>
+<link rel="stylesheet" href="style.css"><script type="module" src="start.js"></script></head>
 <body><main>
-<header><h1><i aria-hidden="true"></i>Stride</h1><div><button id="journal-button">Journal</button> <button id="year">Year</button></div></header>
-<section class="hero"><div class="scene" aria-hidden="true"><canvas id="trail" width="360" height="115"></canvas><canvas id="runner" width="88" height="80"></canvas></div><div class="stats"><strong id="progress"></strong><b id="points"></b></div></section>
-<div class="week"><button id="prev" aria-label="Previous week">‹</button><button id="range" title="Return to today"></button><button id="today" aria-label="Go to today">Today</button><button id="next" aria-label="Next week">›</button></div>
-<nav id="days" aria-label="Choose day"></nav>
-<button id="rewards" class="reward-item">Spend XP · Rewards</button><section id="detail"></section>
-<footer id="notice">Connecting to Firebase…</footer>
+<header class="stride-header">
+<div class="topbar"><h1><i aria-hidden="true"></i>Stride</h1><span id="person">Amy</span></div>
+<section class="hero" aria-label="Weekly progress"><div class="scene" aria-hidden="true"><canvas id="trail" width="360" height="102"></canvas><canvas id="runner" width="88" height="80"></canvas></div><div class="stats"><strong id="progress"></strong><b id="points"></b></div></section>
+</header>
+<div class="page" id="home">
+<div class="workout-header">
+<div class="week"><button id="prev" aria-label="Previous week">‹</button><span id="range"></span><button id="next" aria-label="Next week">›</button></div>
+<div id="days" role="group" aria-label="Choose day"></div>
+<div class="line">
+<h2 id="workout-title"></h2>
+<button id="today" type="button">Today</button>
+</div>
+</div>
+<div class="workout-scroll" id="workout-scroll" role="region" aria-labelledby="workout-title" tabindex="0">
+<div class="workout-view">
+<section id="detail" inert></section>
+<div class="day-notes">
+<div class="notes-heading">
+<label for="notes"></label>
+<button id="notes-jump" type="button" hidden>Notes ↓</button>
+</div>
+<textarea id="notes" disabled></textarea>
+</div>
+</div>
+<footer id="notice" role="status">Connecting to Firebase…</footer>
+</div>
+</div>
+<section id="settings" class="page" hidden>
+<h2>Settings</h2>
+<h3>Users</h3>
+<div id="users" role="group" aria-label="Profile">
+<button class="profile" data-person="Amy" aria-pressed="true"><span class="initial">A</span>Amy</button>
+<button class="profile" data-person="Tony" aria-pressed="false"><span class="initial">T</span>Tony</button>
+</div>
+<p class="profile-note">Both profiles use this browser’s anonymous account. Use the same site and browser to keep your records.</p><p id="cloud-status" role="status">Connecting to Firebase…</p>
+</section>
+<section id="log" class="page" aria-label="Year in review" hidden>
+  <div class="year-nav">
+    <button id="year-prev" aria-label="Previous year">‹</button>
+    <h2 id="year-title" aria-live="polite"></h2>
+    <button id="year-next" aria-label="Next year">›</button>
+  </div>
+  <div id="year-summary" class="year-summary"></div>
+  <div class="year-label"><h3>Gym days by week</h3><span>Tue · Wed · Thu</span></div>
+  <div id="entries" class="year-grid"></div>
+</section>
+<section id="journal" class="page" hidden><h2>Journal</h2><div id="journal-content"></div></section>
+<section id="shop" class="page" hidden>
+<div class="shop-heading"><h2>XP Store</h2></div>
+<div id="shop-content"></div></section>
+<footer class="bottom-bar"><nav aria-label="Main navigation">
+<button id="settings-button" aria-controls="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4.4 10 2h4l.5 2.4 2.2 1.2 2.4-.7 2 3.4-1.8 1.7v4l1.8 1.7-2 3.4-2.4-.7-2.2 1.2L14 22h-4l-.5-2.4-2.2-1.2-2.4.7-2-3.4L4.7 14v-4L2.9 8.3l2-3.4 2.4.7Z"/><circle cx="12" cy="12" r="3.4"/></svg><span>Settings</span></button>
+<button id="year" aria-controls="log"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 14h.1M12 14h.1M16 14h.1M8 17.5h.1M12 17.5h.1"/></svg><span>Year</span></button>
+<button id="home-button" aria-controls="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-7h-5v7H4a1 1 0 0 1-1-1Z"/></svg><span>Home</span></button>
+<button id="journal-button" aria-controls="journal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="15" height="18" rx="2.5"/><path d="M3 7h4m-4 5h4m-4 5h4m4-9h5m-5 4h5"/></svg><span>Journal</span></button>
+<button id="rewards" aria-controls="shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V10M3 10h18l-2-7H5l-2 7ZM9 10l1-7m5 7-1-7M9.5 21v-6h5v6"/></svg><span>XP Store</span></button>
+</nav></footer>
 </main>
-<dialog id="log"><header><h2>Year in review</h2><button id="close">Close</button></header><div id="entries"></div></dialog>
 <dialog id="finish" aria-labelledby="finish-title" aria-describedby="finish-message">
   <div class="finish-card">
-    <canvas id="finish-scene" width="360" height="115" aria-hidden="true"></canvas>
+    <canvas id="finish-scene" width="360" height="102" aria-hidden="true"></canvas>
     <div class="finish-copy">
       <h2 id="finish-title">Week complete, Amy!</h2>
       <p id="finish-message"></p>
@@ -36,5 +86,26 @@
   </div>
   <div id="confetti" aria-hidden="true"></div>
 </dialog>
+<dialog id="purchase" aria-labelledby="purchase-title" aria-describedby="purchase-details">
+  <div id="purchase-scrim" aria-hidden="true"></div>
+  <form id="purchase-form" tabindex="-1" autofocus>
+    <div class="purchase-content">
+      <h2 id="purchase-title">Confirm purchase</h2>
+      <div id="purchase-details">
+        <div class="purchase-item">
+          <div id="purchase-art"></div>
+          <strong id="purchase-name"></strong>
+        </div>
+        <div class="purchase-balance">
+          <span>Remaining balance</span><strong id="purchase-balance"></strong>
+        </div>
+      </div>
+      <div class="purchase-actions">
+        <button type="button" id="purchase-cancel">Cancel</button>
+        <button type="submit" id="purchase-confirm"></button>
+      </div>
+    </div>
+  </form>
+</dialog>
 <div id="toast" role="status"></div>
-<dialog id="shop"><header><h2>XP rewards</h2><button id="shop-close">Close</button></header><div id="shop-content"></div></dialog><dialog id="journal"><header><h2>Journal</h2><button id="journal-close">Close</button></header><div id="journal-content"></div></dialog><script type="module" src="firebase-sync.js"></script></body></html>
+</body></html>

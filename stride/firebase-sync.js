@@ -1,13 +1,125 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-import {getAuth,signInAnonymously,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-import {getFirestore,doc,collection,getDocs,setDoc,onSnapshot,runTransaction} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import {getAuth,signInAnonymously} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,setDoc,onSnapshot,runTransaction} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 const app=initializeApp({apiKey:'AIzaSyCCKIvwJJ2J1rttV608QcPZqD4FxouVXhw',authDomain:'gym-tracker-d0369.firebaseapp.com',projectId:'gym-tracker-d0369',storageBucket:'gym-tracker-d0369.firebasestorage.app',messagingSenderId:'485768992392',appId:'1:485768992392:web:838670b66ef84cb217f13d'});
-const auth=getAuth(app), db=getFirestore(app);
-let uid, ready=false, pending=new Map(), baseline={}, timer, wallet=null;
-const status=s=>document.getElementById('notice').textContent=s;
-const ref=k=>doc(db,'strideUsers',uid,'days',k), walletRef=()=>doc(db,'strideUsers',uid,'wallet','main');
-function flush(){if(!ready)return; for(const [k,v] of pending){pending.delete(k);setDoc(ref(k),v).catch(()=>{if(!pending.has(k))pending.set(k,v);status('Cloud save failed · changes remain on this device');});}}
-window.strideSave=records=>{for(const [k,v] of Object.entries(records)){const s=JSON.stringify(v);if(baseline[k]!==s){baseline[k]=s;pending.set(k,JSON.parse(s));}}clearTimeout(timer);timer=setTimeout(flush,350);};
-window.strideWallet=()=>wallet;
-window.strideRedeem=async (name,cost)=>{if(!ready)throw Error('Cloud connection not ready');flush();const earned=window.strideEarned();await runTransaction(db,async tx=>{const r=walletRef(),s=await tx.get(r),v=s.exists()?s.data():{spent:0,history:[]};if(earned-v.spent<cost)throw Error('Not enough XP');tx.set(r,{spent:v.spent+cost,history:[...v.history,{name,cost,date:new Date().toISOString()}]});});};
-try{await auth.authStateReady();if(!auth.currentUser)await signInAnonymously(auth);uid=auth.currentUser.uid;const snap=await getDocs(collection(db,'strideUsers',uid,'days'));const remote={};snap.forEach(d=>remote[d.id]=d.data());const local=window.strideRecords();for(const [k,v] of Object.entries(local))if(!remote[k])pending.set(k,v);const merged={...local,...remote};for(const [k,v] of Object.entries(merged))baseline[k]=JSON.stringify(v);window.strideLoad(merged);ready=true;flush();status('Cloud connected · anonymous account');onSnapshot(walletRef(),s=>{wallet=s.exists()?s.data():{spent:0,history:[]};window.strideRefreshWallet();},()=>{wallet=null;window.strideWalletError=true;window.strideRefreshWallet();status('Wallet sync failed')});onSnapshot(collection(db,'strideUsers',uid,'days'),s=>{const next={...window.strideRecords()};let changed=false;s.docChanges().forEach(c=>{const k=c.doc.id,v=c.doc.data();if(!pending.has(k)&&!c.doc.metadata.hasPendingWrites&&baseline[k]!==JSON.stringify(v)){baseline[k]=JSON.stringify(v);next[k]=v;changed=true;}});if(changed)window.strideLoad(next);},()=>status('Cloud sync unavailable'));}catch(e){wallet=null;window.strideWalletError=true;window.strideRefreshWallet();status('Cloud connection failed · local records retained');console.error(e);}
+import {$,storage,selected,today,key,earned} from './core.js';
+import {loadRecords,goHome,refresh} from './app.js';
+const profiles=new Map();
+let active, db, uid;
+function status(){
+  if(!active)return;
+  const p=active;
+  const msg=p.error || (!p.ready || !p.wallet?'Connecting to Firebase…':
+    p.pending.size?'Saving changes…':p.offline||p.walletCached?'Offline or cached · Sync pending':'Synced with Firebase');
+  $('notice').textContent=$('cloud-status').textContent=msg;
+  $('detail').inert=$('notes').disabled=!p.ready;
+  storage.walletError=!!p.error;
+}
+function update(p,redraw=false){
+  if(active!==p)return;
+  status();
+  if(redraw)loadRecords(p.days);
+  else refresh();
+}
+const emptyWallet=()=>({spent:0,history:[]});
+function walletOf(s){
+  const w=s.exists()?s.data():emptyWallet();
+  if(!Number.isSafeInteger(w.spent)||w.spent<0||!Array.isArray(w.history)||w.history.some(e=>!e||!Number.isFinite(Date.parse(e.date))||!Number.isFinite(e.cost)||typeof e.name!=="string"))throw Error('Invalid wallet');
+  return w;
+}
+function listen(p){
+  const fail=()=>{p.error='Read failed · Reload to retry';p.ready=false;update(p)};
+  const opts={includeMetadataChanges:true};
+  onSnapshot(collection(db,...p.base,'days'),opts,s=>{
+    p.offline=s.metadata.fromCache;
+    let changed=!p.ready;
+    for(const change of s.docChanges()){
+      const d=change.doc,id=d.id;
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(id)||d.metadata.hasPendingWrites||p.pending.has(id))continue;
+      if(change.type==='removed'){delete p.days[id];changed=true;continue}
+      const raw=d.data(),next={checks:Array.isArray(raw.checks)?raw.checks.map(Boolean):[],note:typeof raw.note==='string'?raw.note:''};
+      const current=p.days[id];
+      if(current&&JSON.stringify(current)===JSON.stringify(next))continue;
+      if(current&&p===active&&id===key(selected)&&document.activeElement===$('notes')){
+        Object.assign(current,next);
+        if($('notes').value!==current.note)$('notes').value=current.note;
+      }else p.days[id]=next;
+      changed=true;
+    }
+    p.ready=true;
+    update(p,changed);
+  },fail);
+  onSnapshot(p.ref,opts,s=>{
+    p.walletCached=s.metadata.fromCache;
+    if(!s.metadata.hasPendingWrites){
+      try{
+        const w=walletOf(s);
+        if(JSON.stringify(p.wallet)!==JSON.stringify(w))p.wallet=w;
+      }catch{fail();return}
+    }
+    update(p);
+  },fail);
+}
+function select(person){
+  if(active?.person===person)return;
+  if(active)active.selected=selected;
+  const base=['strideUsers',uid,...(person==='Amy'?[]:['profiles','tony'])];
+  const existing=profiles.get(person);
+  active=existing||{person,base,ref:doc(db,...base,'wallet','main'),days:{},pending:new Map(),ready:false};
+  profiles.set(person,active);
+  $('person').textContent=person;
+  for(const b of $('users').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.person===person);
+  goHome();
+  loadRecords(active.days,active.selected||today());
+  status();
+  if(!existing)listen(active);
+}
+function saveDay(id,dayRecord,field){
+  const p=active;
+  if(!p?.ready)return;
+  const record=field==='note'?{note:dayRecord.note??''}:{checks:Array.from(dayRecord.checks,Boolean)};
+  const token=Symbol();
+  p.pending.set(id,token);
+  status();
+  setDoc(doc(db,...p.base,'days',id),record,{merge:true}).catch(()=>{
+    p.error='Save failed · Check access before reloading';
+  }).finally(()=>{
+    if(p.pending.get(id)===token)p.pending.delete(id);
+    update(p);
+  });
+}
+async function spend(name,cost){
+  const p=active;
+  if(!p?.ready||p.error||p.offline||p.walletCached||p.pending.size||!p.wallet)throw Error('Wait for Firebase to sync, then try again.');
+  const total=earned(),last=p.wallet;
+  const entry={name,cost,date:new Date().toISOString()};
+  let result;
+  try{
+    result=await runTransaction(db,async tx=>{
+      const w=walletOf(await tx.get(p.ref));
+      if(w.spent!==last.spent||w.spent+cost>total)throw Error('Balance changed. Please review again.');
+      const next={spent:w.spent+cost,history:[...w.history,entry]};
+      tx.set(p.ref,next);
+      return next;
+    });
+  }catch(e){
+    if(e.message==='Balance changed. Please review again.')throw e;
+    throw Error('Purchase not confirmed. Check your connection and history.');
+  }
+  if(p.wallet.spent<=result.spent)p.wallet=result;
+}
+export async function connect(){
+  const auth=getAuth(app);
+  await auth.authStateReady();
+  if(!auth.currentUser)await signInAnonymously(auth);
+  uid=auth.currentUser.uid;
+  db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+  storage.save=saveDay;
+  storage.wallet=()=>active?.ready&&!active.error?active.wallet:null;
+  storage.redeem=spend;
+  for(const b of $('users').querySelectorAll('button'))b.onclick=()=>{
+    select(b.dataset.person);
+    $('home-button').focus({preventScroll:true});
+  };
+  select('Amy');
+}
