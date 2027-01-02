@@ -18,10 +18,12 @@ const step=label=>{stage=label;show(label+'…')};
 async function boot(){
   step(stage);
   try{
-    const sync=await import('./firebase-sync.js?v=20270102');
+    const sync=await import('./firebase-sync.js?v=20270102b');
     await sync.connect(step);
   }catch(e){
-    const code=typeof e?.code==='string'&&/^[a-z0-9-]+(?:\/[a-z0-9-]+)?$/.test(e.code)?e.code:'';
+    const raw=typeof e?.code==='string'?e.code.toLowerCase():'';
+    const invalidKey=/api[-_ ]key[-_ ]not[-_ ]valid|invalid[-_ ]api[-_ ]key/.test(raw+' '+String(e?.message||'').toLowerCase());
+    const code=invalidKey?'auth/invalid-api-key':/^(?:auth\/)?[a-z0-9-]{1,56}$/.test(raw)?raw:'';
     const hint=Object.prototype.hasOwnProperty.call(problems,code)?problems[code]:
       stage==='Loading Firebase scripts'?'Check that firebase-sync.js is uploaded and the Firebase SDK can load.':
       'Send the status from Settings to troubleshoot.';
