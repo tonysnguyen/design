@@ -1,5 +1,5 @@
-import {$,storage,today} from './core.js';
-import {loadRecords,refresh} from './app.js?v=20270102d';
+import {$,storage,today} from './core.js?v=20270102g';
+import {loadRecords,refresh} from './app.js?v=20270102g';
 
 loadRecords({},today());
 const problems={
@@ -18,7 +18,7 @@ const step=label=>{stage=label;show(label+'…')};
 async function boot(){
   step(stage);
   try{
-    const sync=await import('./firebase-sync.js?v=20270102d');
+    const sync=await import('./firebase-sync.js?v=20270102g');
     await sync.connect(step);
   }catch(e){
     const raw=typeof e?.code==='string'?e.code.toLowerCase():'';

@@ -1,4 +1,4 @@
-import {$,storage,earned,reward,hideReward,reducedMotion,revision} from './core.js';
+import {$,storage,earned,reward,hideReward,reducedMotion,revision} from './core.js?v=20270102g';
 let displayed;
 const prizes=[
   ['Favorite pastry',40,'🥐'],

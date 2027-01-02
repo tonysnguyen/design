@@ -1,8 +1,9 @@
-import {$,selected,add,monday,replaceData,hideReward} from './core.js';
-import {render,show,checkDate,clearBurst,cancelFinish} from './home.js';
-import {year} from './year.js';
+import {$,selected,add,monday,replaceData,hideReward} from './core.js?v=20270102g';
+import {render,show,checkDate,clearBurst,cancelFinish} from './home.js?v=20270102g';
+import {stopGuideVideo} from './technique.js?v=20270102g';
+import {year} from './year.js?v=20270102g';
 import {journal} from './journal.js';
-import {shop,settleReceipt} from './store.js?v=20270102d';
+import {shop,settleReceipt} from './store.js?v=20270102g';
 const tabs=[...document.querySelectorAll('.bottom-bar button')];
 let activePage='home';
 function navigate(id){
@@ -10,6 +11,7 @@ function navigate(id){
   hideReward();
   cancelFinish();
   clearBurst();
+  stopGuideVideo();
   settleReceipt();
   activePage=id;
   for(const tab of tabs){

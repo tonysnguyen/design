@@ -1,5 +1,11 @@
 # Stride — GitHub Pages build
 
+**January 4–April 4, 2027:** Tap the date range on Home to select a week. The program uses 13 fixed calendar weeks with three gym days per week and optional weekend run/walk suggestions. The original routine remains available outside this period. Old checkmarks, notes and XP are stored as before. The program is shared by both profiles, but their logs are separate. No new Firebase rules or data migration required.
+
+Open days (Monday, Friday, Saturday, Sunday): a run/walk and a weight-room workout each earn 10 XP, once per activity. Both are optional. Either marks the day active. Both together earn 20 XP, without replacing a scheduled gym day. Run/walk remains checks[0]; weights uses checks[1] in the existing day document. The Year run/walk count excludes weights-only days. Check that your Firestore rules allow a second open-day checkbox before deploying. The scheduled workout plan and Firebase configuration are unchanged. The weight-room guide offers four existing demos; these are examples, not required exercises.
+
+Tap the information button on a workout to see the illustrated guide. Watch demo loads the YouTube player on demand. The direct YouTube link is also available. The sixteen AI-generated illustrations in images/guides/ are local WebP files. Keep that folder intact when deploying.
+
 
 This release keeps the corrected Firebase configuration, the footer color, and the Fresh Cups artwork. The XP meter and Year summary remain visible when scrolling. To undo a mistaken purchase, tap the minus on its history row and confirm the XP return. This removes the entry and credits only that purchase’s original cost. Upload the extracted files, not the ZIP, and keep the images folder intact.
 Deploy index.html, the JavaScript modules, style.css and images/ together in the same GitHub Pages directory. Use HTTPS, not file://. This is the real-data build, not the sample preview. It uses the corrected project configuration from the Firebase and footer update. No test fixtures or Firebase admin credentials are included.

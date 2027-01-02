@@ -14,7 +14,7 @@
 <meta name="twitter:description" content="Move. Earn XP. Reward yourself.">
 <meta name="twitter:image" content="images/stride-share.jpg">
 <meta name="twitter:image:alt" content="Stride wordmark with three orange stripes on a light gray background.">
-<link rel="stylesheet" href="style.css?v=20270102d"><script type="module" src="start.js?v=20270102d"></script></head>
+<link rel="stylesheet" href="style.css?v=20270102g"><script type="module" src="start.js?v=20270102g"></script></head>
 <body><main>
 <header class="stride-header">
 <div class="topbar"><h1><i aria-hidden="true"></i>Stride</h1><span id="person">Amy</span></div>
@@ -22,7 +22,10 @@
 </header>
 <div class="page" id="home">
 <div class="workout-header">
-<div class="week"><button id="prev" aria-label="Previous week">‹</button><span id="range"></span><button id="next" aria-label="Next week">›</button></div>
+<div class="week"><button id="prev" aria-label="Previous week">‹</button><div class="week-picker">
+  <span id="range"></span><span id="week-number"></span><span class="week-chevron" aria-hidden="true">⌄</span>
+  <select id="program-week" aria-label="Jump to program week"><option value="0" disabled>13-week plan · Jan–Apr 2027</option></select>
+</div><button id="next" aria-label="Next week">›</button></div>
 <div id="days" role="group" aria-label="Choose day"></div>
 <div class="line">
 <h2 id="workout-title"></h2>

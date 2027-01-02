@@ -1,10 +1,11 @@
-import {$,plans,names,date,today,add,day,monday,key,fmt,count,full,revision} from './core.js';
+import {$,plans,names,date,today,add,day,monday,key,fmt,record,count,full,revision} from './core.js?v=20270102g';
 let lastView;
 function annualStats(y){
   let visits=0,runs=0,perfect=0,best=0,chain=0,xp=0;
   for(let d=date(y,0,1);d.getFullYear()===y;d=add(d,1)){
     xp+=count(d)*10;
-    if(full(d)){if(plans[day(d)])visits++;else runs++}
+    if(plans[day(d)]){if(full(d))visits++;}
+    else if(record(d).checks[0])runs++;
   }
   const months=[];
   for(let m=0;m<12;m++){
@@ -32,7 +33,7 @@ export function year(y,goHome){
   $('year-next').onclick=()=>year(y+1,goHome);
   const summary=$('year-summary');
   summary.replaceChildren();
-  for(const [label,value] of [['Gym days',stats.visits],['Runs',stats.runs],['Full weeks',stats.perfect],['XP earned',stats.xp]]){
+  for(const [label,value] of [['Gym days',stats.visits],['Runs/walks',stats.runs],['Full weeks',stats.perfect],['XP earned',stats.xp]]){
     const item=document.createElement('div');
     const number=document.createElement('strong');
     number.textContent=value.toLocaleString('en-US');

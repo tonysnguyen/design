@@ -1,4 +1,4 @@
-import {$,reducedMotion} from './core.js';
+import {$,reducedMotion} from './core.js?v=20270102g';
 import {trails} from './scenery.js';
 let stride,position,trailWeek,runnerX;
 function stopRun(){

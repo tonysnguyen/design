@@ -472,3 +472,26 @@ main{
   .page:not([hidden]) { animation: stride-tab-in 130ms ease-out; }
   @keyframes stride-tab-in { from { opacity: .72; } to { opacity: 1; } }
 }
+
+/* Technique media only mounts on expansion. Keep the player in the photo's footprint. */
+.guide-media{position:relative;overflow:hidden;border-radius:14px;background:#183e39;aspect-ratio:557/344;min-height:200px}
+.guide-media button,.guide-media iframe,.guide-media img{display:block;position:absolute;inset:0;width:100%;height:100%;padding:0;border:0}
+.guide-media img{object-fit:cover}
+.guide-media button:focus-visible{outline:3px solid #f05c36;outline-offset:-4px}
+.guide-media span{position:absolute;left:12px;bottom:12px;padding:11px 16px;border-radius:24px;color:#fff;background:#183e39;font-size:15px;white-space:pre}
+.guide-source{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 12px;margin:3px 0 8px;font-size:14px;color:#4a625b}
+.guide-source a,.guide-source button{padding:0;display:flex;align-items:center;min-height:44px;font-weight:650;color:#145949}
+
+.exercise-choice{display:block;width:100%;font:inherit;color:#17483d;background:#fff;border:1px solid #a4b7af;border-radius:10px;padding:10px;margin:12px 0}
+
+/* Week selection fits the existing calendar row, without adding a second header. */
+.week-picker{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;flex:1;min-width:0;min-height:44px;white-space:nowrap}
+.week-picker #range{flex:0 1 auto;letter-spacing:-.015em}
+.week-picker select{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px;cursor:pointer}
+.week-picker:focus-within{outline:2px solid #197159;outline-offset:-2px;border-radius:10px}
+#week-number{font-size:.78rem;font-weight:700;color:#145949;padding:2px 7px;background:#e1eee6;border-radius:10px}
+#week-number:empty{display:none}
+.week-chevron{font-weight:700;color:#145949;transform:translateY(-3px)}
+@media(max-width:365px){.week-picker{gap:4px}#week-number{font-size:.72rem;padding:2px 5px}}
+.guide-media img{object-fit:contain}
+.guide-media button{background:#183e39}
