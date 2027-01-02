@@ -46,11 +46,21 @@ function walletMeter(earned,spent){
 }
 const purchase=$('purchase');
 let pendingPurchase=null,redeeming=false;
-let receiptFlight;
+let receiptFlight, refreshAfterReceipt=false;
+function receiptTarget(store,row){
+  const view=store.getBoundingClientRect(),rect=row.getBoundingClientRect();
+  const offset=rect.top-view.top+store.scrollTop;
+  // Leave space for the history heading when possible, even on small phones.
+  const top=Math.min(offset-44,offset+rect.height-view.height+14);
+  const bottom=Math.min(offset,offset+rect.height-view.height+14);
+  const goal=Math.max(top,Math.min(store.scrollTop,bottom));
+  return Math.max(0,Math.min(store.scrollHeight-store.clientHeight,goal));
+}
 export function settleReceipt(){
   if(!receiptFlight)return;
-  const {row,card,frame}=receiptFlight;
+  const {row,card,frame,store}=receiptFlight;
   cancelAnimationFrame(frame);
+  store.scrollTop=receiptTarget(store,row);
   row.style.opacity='';
   card.remove();
   receiptFlight=null;
@@ -60,17 +70,17 @@ export function settleReceipt(){
   $('purchase-form').style.opacity='';
   $('purchase-scrim').style.opacity='';
   if(!$('shop').hidden)$('rewards').focus({preventScroll:true});
+  if(refreshAfterReceipt){
+    refreshAfterReceipt=false;
+    shop();
+  }
 }
 function landReceipt(row,message){
   const store=$('rewards-scroll');
-  const view=store.getBoundingClientRect();
   const rect=row.getBoundingClientRect();
-  // Leave the heading visible, and scroll only as far as the new entry needs.
   const from=store.scrollTop;
-  const to=Math.max(0,Math.min(store.scrollHeight-store.clientHeight,
-    from+Math.max(rect.bottom-view.bottom+14,Math.min(0,rect.top-view.top-44))));
-  const endY=rect.top+from-to;
-  if(reducedMotion.matches||view.height<180||endY-view.top<90){
+  const to=receiptTarget(store,row);
+  if(reducedMotion.matches){
     purchase.close();
     store.scrollTop=to;
     $('rewards').focus({preventScroll:true});
@@ -92,17 +102,26 @@ function landReceipt(row,message){
   card.style.left=(rect.left-1)+'px';
   card.style.width=(rect.width+2)+'px';
   const sheet=$('purchase-form'),scrim=$('purchase-scrim');
-  const bounds=sheet.getBoundingClientRect();
   purchase.append(card);
   purchase.classList.add('delivering');
+  // Measure the settled sheet, not a partially revealed one.
+  const bounds=sheet.getBoundingClientRect();
   const labelHeight=label.offsetHeight;
   const startY=bounds.top+18;
   const startScale=Math.min(1,(bounds.width-32)/(rect.width+2));
-  const landing=endY-labelHeight-1;
+  let target=to,landing=rect.top+from-to-labelHeight-1;
   row.style.opacity='0';
-  const flight=receiptFlight={row,card,frame:null};
+  const flight=receiptFlight={row,card,frame:null,store,dirty:false};
   let first;
   function animate(now){
+    if(flight.dirty){
+      flight.dirty=false;
+      const next=row.getBoundingClientRect();
+      target=receiptTarget(store,row);
+      landing=next.top+store.scrollTop-target-labelHeight-1;
+      card.style.left=(next.left-1)+'px';
+      card.style.width=(next.width+2)+'px';
+    }
     first??=now;
     const ms=now-first;
     // Fade both layers on the same clock. The receipt stays invisible until they clear.
@@ -115,7 +134,7 @@ function landReceipt(row,message){
     const ease=smooth(drop);
     sheet.style.opacity=scrim.style.opacity=String(1-exit);
     sheet.style.transform='translateY('+(bounds.height*exit)+'px)';
-    if(to!==from)store.scrollTop=from+(to-from)*ease;
+    if(target!==from)store.scrollTop=from+(target-from)*ease;
     const bounce=3*Math.sin(Math.PI*settle)**2;
     const y=startY+(landing-startY)*ease+bounce;
     const spring=1-.06*(1-pop)**2+.065*Math.sin(Math.PI*pop)*(1-pop);
@@ -133,7 +152,9 @@ reducedMotion.addEventListener('change',settleReceipt);
 for(const event of ['pointerdown','wheel','keydown','touchstart']){
   $('rewards-scroll').addEventListener(event,settleReceipt,{passive:true});
 }
-window.addEventListener('resize',settleReceipt);
+window.addEventListener('resize',()=>{
+  if(receiptFlight)receiptFlight.dirty=true;
+});
 function openPurchase(name,cost,visual){
   const wallet=storage.wallet?.();
   if(!wallet||redeeming||purchase.open||refund.open)return;
@@ -148,10 +169,10 @@ function openPurchase(name,cost,visual){
 }
 $('purchase-cancel').onclick=()=>purchase.close();
 purchase.onclick=e=>{
-  if(receiptFlight)settleReceipt();
-  else if(e.target===purchase)purchase.close();
+  if(!receiptFlight&&!redeeming&&e.target===purchase)purchase.close();
 };
-purchase.onclose=settleReceipt;
+purchase.oncancel=e=>{if(redeeming)e.preventDefault()};
+purchase.onclose=()=>{if(!purchase.open)settleReceipt()};
 $('purchase-form').onsubmit=async e=>{
   e.preventDefault();
   if(!purchase.open||!pendingPurchase||redeeming)return;
@@ -164,6 +185,7 @@ $('purchase-form').onsubmit=async e=>{
     return;
   }
   redeeming=true;
+  $('purchase-confirm').disabled=$('purchase-cancel').disabled=true;
   let message;
   try{
     await storage.redeem(name,cost);
@@ -171,6 +193,7 @@ $('purchase-form').onsubmit=async e=>{
   }catch(error){reward(error.message)}
   finally{
     redeeming=false;
+    $('purchase-confirm').disabled=$('purchase-cancel').disabled=false;
     shop();
     if(!$('shop').hidden&&message&&purchase.open){
       const row=$('rewards-scroll').querySelector('.purchase-history li');
@@ -209,7 +232,9 @@ $('refund-form').onsubmit=async e=>{
     $('refund-confirm').disabled=$('refund-cancel').disabled=false;
     refund.close();
     shop();
-    $('rewards-scroll').focus({preventScroll:true});
+    // A removed row must not transfer focus to the whole scroll region.
+    const next=$('rewards-scroll').querySelector('.refund-button')||$('rewards');
+    next.focus({preventScroll:true});
     reward(message);
   }
 };
@@ -268,7 +293,10 @@ export function shop(enter=false){
     if(enter)animateMeter();
     return;
   }
-  settleReceipt();
+  if(receiptFlight){
+    refreshAfterReceipt=true;
+    return;
+  }
   displayed=view;
   previousWallet=w;
   const from=enter?0:lastWidth;

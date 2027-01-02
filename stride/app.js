@@ -2,7 +2,7 @@ import {$,selected,add,monday,replaceData,hideReward} from './core.js';
 import {render,show,checkDate,clearBurst,cancelFinish} from './home.js';
 import {year} from './year.js';
 import {journal} from './journal.js';
-import {shop,settleReceipt} from './store.js';
+import {shop,settleReceipt} from './store.js?v=20270102d';
 const tabs=[...document.querySelectorAll('.bottom-bar button')];
 let activePage='home';
 function navigate(id){

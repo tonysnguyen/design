@@ -301,7 +301,9 @@ main{
 }
 #entries{grid-auto-rows:max-content;align-content:start}
 #rewards-scroll{overflow-anchor:none}
-#rewards-scroll:focus-visible,#entries:focus-visible{outline:2px solid #17765a;outline-offset:-2px}
+#entries:focus-visible{outline:2px solid #17765a;outline-offset:-2px}
+#rewards-scroll:focus-visible{outline:none}
+#rewards-scroll:focus-visible .purchase-history h3{outline:2px solid #e47532;outline-offset:2px;border-radius:4px}
 .xp-fill{transform-origin:left center}
 @media(max-height:620px){
   .xp-meter{padding:9px 14px;margin-bottom:7px}
@@ -404,7 +406,7 @@ main{
     from{clip-path:inset(100% 0 0 0 round 24px 24px 0 0)}
     to{clip-path:inset(0 0 0 0 round 24px 24px 0 0)}
   }
-  #purchase[open] #purchase-scrim{animation:purchase-shade .36s ease-in-out}
+  #purchase[open]:not(.delivering) #purchase-scrim{animation:purchase-shade .36s ease-in-out}
   @keyframes purchase-in{
     from{transform:translate3d(0,100%,0)}
     to{transform:translate3d(0,0,0)}
@@ -448,7 +450,7 @@ main{
 /* The confirmation travels above the scroller; the real entry holds its place. */
 .receipt-flight{
   position:fixed;top:0;z-index:4;pointer-events:none;opacity:0;
-  transform-origin:center center;
+  transform-origin:center top;
   will-change:transform,opacity;
   --lift:1;
 }
@@ -470,5 +472,3 @@ main{
   .page:not([hidden]) { animation: stride-tab-in 130ms ease-out; }
   @keyframes stride-tab-in { from { opacity: .72; } to { opacity: 1; } }
 }
-
-#cloud-status{color:#125b46;font-size:.9rem;line-height:1.4}

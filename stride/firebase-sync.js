@@ -3,7 +3,7 @@ import {getAuth,signInAnonymously} from 'https://www.gstatic.com/firebasejs/11.1
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,setDoc,onSnapshot,runTransaction} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 const app=initializeApp({apiKey:'AIzaSyCCKIvwJJ2J1rttV6O8QcPZqD4FxouVXhw',authDomain:'gym-tracker-d0369.firebaseapp.com',projectId:'gym-tracker-d0369',storageBucket:'gym-tracker-d0369.firebasestorage.app',messagingSenderId:'485768992392',appId:'1:485768992392:web:838670b66ef84cb217f13d'});
 import {$,storage,selected,today,key,earned} from './core.js';
-import {loadRecords,goHome,refresh} from './app.js';
+import {loadRecords,goHome,refresh} from './app.js?v=20270102d';
 import {newReceipt,undoPurchase} from './wallet.js';
 const profiles=new Map();
 let active, db, uid;
