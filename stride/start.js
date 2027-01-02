@@ -18,7 +18,7 @@ const step=label=>{stage=label;show(label+'…')};
 async function boot(){
   step(stage);
   try{
-    const sync=await import('./firebase-sync.js?v=20270102b');
+    const sync=await import('./firebase-sync.js?v=20270102c');
     await sync.connect(step);
   }catch(e){
     const raw=typeof e?.code==='string'?e.code.toLowerCase():'';

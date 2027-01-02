@@ -4,6 +4,7 @@ import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,do
 const app=initializeApp({apiKey:'AIzaSyCCKIvwJJ2J1rttV6O8QcPZqD4FxouVXhw',authDomain:'gym-tracker-d0369.firebaseapp.com',projectId:'gym-tracker-d0369',storageBucket:'gym-tracker-d0369.firebasestorage.app',messagingSenderId:'485768992392',appId:'1:485768992392:web:838670b66ef84cb217f13d'});
 import {$,storage,selected,today,key,earned} from './core.js';
 import {loadRecords,goHome,refresh} from './app.js';
+import {newReceipt,undoPurchase} from './wallet.js';
 const profiles=new Map();
 let active, db, uid;
 function status(){
@@ -93,25 +94,37 @@ function saveDay(id,dayRecord,field){
     update(p);
   });
 }
-async function spend(name,cost){
+async function changeWallet(change,action){
   const p=active;
-  if(!p?.ready||p.error||p.offline||p.walletCached||p.pending.size||!p.wallet)throw Error('Wait for Firebase to sync, then try again.');
-  const total=earned(),last=p.wallet;
-  const entry={name,cost,date:new Date().toISOString()};
+  if(!p?.ready||p.error||p.offline||p.walletCached||p.pending.size||!p.wallet)
+    throw Error('Wait for Firebase to sync, then try again.');
+  const last=p.wallet;
   let result;
   try{
     result=await runTransaction(db,async tx=>{
       const w=walletOf(await tx.get(p.ref));
-      if(w.spent!==last.spent||w.spent+cost>total)throw Error('Balance changed. Please review again.');
-      const next={spent:w.spent+cost,history:[...w.history,entry]};
-      tx.set(p.ref,next);
+      const next=change(w,last);
+      tx.set(p.ref,next,{merge:true});
       return next;
     });
   }catch(e){
-    if(e.message==='Balance changed. Please review again.')throw e;
-    throw Error('Purchase not confirmed. Check your connection and history.');
+    if(e.message==='Balance changed. Please review again.'||
+       e.message==='This purchase is no longer in your history.'||
+       e.message==='The balance changed. Check your purchase history.')throw e;
+    throw Error(action+' not confirmed. Check your connection and history.');
   }
-  if(p.wallet.spent<=result.spent)p.wallet=result;
+  // A listener may already have delivered a newer wallet while the transaction ran.
+  if(p.wallet===last)p.wallet=result;
+}
+function spend(name,cost){
+  const total=earned(),entry=newReceipt(name,cost);
+  return changeWallet((w,last)=>{
+    if(w.spent!==last.spent||w.spent+cost>total)throw Error('Balance changed. Please review again.');
+    return {spent:w.spent+cost,history:[...w.history,entry]};
+  },'Purchase');
+}
+function refund(entry){
+  return changeWallet(w=>undoPurchase(w,entry),'XP return');
 }
 export async function connect(step=()=>{}){
   step('Starting Firebase Authentication');
@@ -128,6 +141,7 @@ export async function connect(step=()=>{}){
   storage.save=saveDay;
   storage.wallet=()=>active?.ready&&!active.error?active.wallet:null;
   storage.redeem=spend;
+  storage.refund=refund;
   for(const b of $('users').querySelectorAll('button'))b.onclick=()=>{
     select(b.dataset.person);
     $('home-button').focus({preventScroll:true});

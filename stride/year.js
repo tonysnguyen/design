@@ -78,5 +78,5 @@ export function year(y,goHome){
     }
     root.append(row);
   });
-  $('log').scrollTop=0;
+  root.scrollTop=0;
 }

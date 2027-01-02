@@ -14,7 +14,7 @@
 <meta name="twitter:description" content="Move. Earn XP. Reward yourself.">
 <meta name="twitter:image" content="images/stride-share.jpg">
 <meta name="twitter:image:alt" content="Stride wordmark with three orange stripes on a light gray background.">
-<link rel="stylesheet" href="style.css?v=20270102b"><script type="module" src="start.js?v=20270102b"></script></head>
+<link rel="stylesheet" href="style.css?v=20270102c"><script type="module" src="start.js?v=20270102c"></script></head>
 <body><main>
 <header class="stride-header">
 <div class="topbar"><h1><i aria-hidden="true"></i>Stride</h1><span id="person">Amy</span></div>
@@ -60,12 +60,15 @@
   </div>
   <div id="year-summary" class="year-summary"></div>
   <div class="year-label"><h3>Gym days by week</h3><span>Tue · Wed · Thu</span></div>
-  <div id="entries" class="year-grid"></div>
+  <div id="entries" class="year-grid" role="region" aria-label="Months" tabindex="0"></div>
 </section>
 <section id="journal" class="page" hidden><h2>Journal</h2><div id="journal-content"></div></section>
 <section id="shop" class="page" hidden>
 <div class="shop-heading"><h2>XP Store</h2></div>
-<div id="shop-content"></div></section>
+<div id="shop-content">
+  <div id="balance-panel" aria-live="polite"></div>
+  <div id="rewards-scroll" role="region" aria-label="Rewards and purchase history" tabindex="0"></div>
+</div></section>
 <footer class="bottom-bar"><nav aria-label="Main navigation">
 <button id="settings-button" aria-controls="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4.4 10 2h4l.5 2.4 2.2 1.2 2.4-.7 2 3.4-1.8 1.7v4l1.8 1.7-2 3.4-2.4-.7-2.2 1.2L14 22h-4l-.5-2.4-2.2-1.2-2.4.7-2-3.4L4.7 14v-4L2.9 8.3l2-3.4 2.4.7Z"/><circle cx="12" cy="12" r="3.4"/></svg><span>Settings</span></button>
 <button id="year" aria-controls="log"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M8 14h.1M12 14h.1M16 14h.1M8 17.5h.1M12 17.5h.1"/></svg><span>Year</span></button>
@@ -104,6 +107,16 @@
         <button type="button" id="purchase-cancel">Cancel</button>
         <button type="submit" id="purchase-confirm"></button>
       </div>
+    </div>
+  </form>
+</dialog>
+<dialog id="refund" aria-labelledby="refund-title" aria-describedby="refund-info">
+  <form id="refund-form">
+    <h2 id="refund-title">Undo purchase?</h2>
+    <p id="refund-info"></p>
+    <div class="purchase-actions">
+      <button type="button" id="refund-cancel" autofocus>Cancel</button>
+      <button type="submit" id="refund-confirm"></button>
     </div>
   </form>
 </dialog>

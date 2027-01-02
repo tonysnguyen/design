@@ -62,7 +62,7 @@ export function settleReceipt(){
   if(!$('shop').hidden)$('rewards').focus({preventScroll:true});
 }
 function landReceipt(row,message){
-  const store=$('shop');
+  const store=$('rewards-scroll');
   const view=store.getBoundingClientRect();
   const rect=row.getBoundingClientRect();
   // Leave the heading visible, and scroll only as far as the new entry needs.
@@ -131,12 +131,12 @@ function landReceipt(row,message){
 }
 reducedMotion.addEventListener('change',settleReceipt);
 for(const event of ['pointerdown','wheel','keydown','touchstart']){
-  $('shop').addEventListener(event,settleReceipt,{passive:true});
+  $('rewards-scroll').addEventListener(event,settleReceipt,{passive:true});
 }
 window.addEventListener('resize',settleReceipt);
 function openPurchase(name,cost,visual){
   const wallet=storage.wallet?.();
-  if(!wallet||redeeming||purchase.open)return;
+  if(!wallet||redeeming||purchase.open||refund.open)return;
   const balance=earned()-wallet.spent;
   if(balance<cost){shop();return}
   pendingPurchase={name,cost,wallet,balance};
@@ -173,11 +173,44 @@ $('purchase-form').onsubmit=async e=>{
     redeeming=false;
     shop();
     if(!$('shop').hidden&&message&&purchase.open){
-      const row=$('shop-content').querySelector('.purchase-history li');
+      const row=$('rewards-scroll').querySelector('.purchase-history li');
       if(row){landReceipt(row,message);return}
     }
     purchase.close();
     if(!$('shop').hidden)$('rewards').focus({preventScroll:true});
+  }
+};
+const refund=$('refund');
+let pendingRefund;
+function askRefund(entry,when){
+  if(redeeming||refund.open||purchase.open)return;
+  pendingRefund=entry;
+  $('refund-info').textContent=entry.name+' · '+when+'. This removes the purchase from history and returns '+entry.cost+' XP.';
+  $('refund-confirm').textContent='Return '+entry.cost+' XP';
+  refund.showModal();
+}
+$('refund-cancel').onclick=()=>refund.close();
+refund.oncancel=e=>{if(redeeming)e.preventDefault()};
+refund.onclose=()=>{pendingRefund=null};
+$('refund-form').onsubmit=async e=>{
+  e.preventDefault();
+  if(!refund.open||!pendingRefund||redeeming)return;
+  const entry=pendingRefund;
+  redeeming=true;
+  $('refund-confirm').disabled=$('refund-cancel').disabled=true;
+  $('refund-confirm').textContent='Returning…';
+  let message;
+  try{
+    await storage.refund(entry);
+    message=entry.cost+' XP returned';
+  }catch(err){message=err.message||'Could not return XP. Please try again.'}
+  finally{
+    redeeming=false;
+    $('refund-confirm').disabled=$('refund-cancel').disabled=false;
+    refund.close();
+    shop();
+    $('rewards-scroll').focus({preventScroll:true});
+    reward(message);
   }
 };
 function purchaseHistory(entries){
@@ -205,29 +238,58 @@ function purchaseHistory(entries){
     const spent=document.createElement('span');
     spent.textContent='−'+entry.cost+' XP';
     item.append(title,when);
-    row.append(item,spent);
+    const remove=document.createElement('button');
+    remove.className='refund-button';
+    remove.type='button';
+    remove.textContent='−';
+    remove.setAttribute('aria-haspopup','dialog');
+    remove.setAttribute('aria-label','Undo '+entry.name+' on '+when.textContent+' and return '+entry.cost+' XP');
+    remove.onclick=()=>askRefund(entry,when.textContent);
+    row.append(item,spent,remove);
     list.append(row);
   }
   section.append(list);
   return section;
 }
-export function shop(){
+let previousWallet,lastFill,lastWidth=0,fillAnimation;
+function animateMeter(from=0){
+  fillAnimation?.cancel();
+  if(!lastFill||!lastWidth||reducedMotion.matches||!lastFill.animate||from===lastWidth)return;
+  fillAnimation=lastFill.animate(
+    [{transform:'scaleX('+from/lastWidth+')'},{transform:'scaleX(1)'}],
+    {duration:from?420:760,easing:'cubic-bezier(.2,.77,.28,1)'});
+}
+reducedMotion.addEventListener('change',()=>fillAnimation?.cancel());
+export function shop(enter=false){
   const w=storage.wallet?.();
-  const total=earned(),root=$('shop-content');
+  const total=earned(),root=$('rewards-scroll'),panel=$('balance-panel');
   const view=revision+':'+w?.spent+':'+w?.history.length+':'+!!storage.walletError;
-  if(view===displayed)return;
+  if(view===displayed&&w===previousWallet){
+    if(enter)animateMeter();
+    return;
+  }
   settleReceipt();
   displayed=view;
+  previousWallet=w;
+  const from=enter?0:lastWidth;
+  const top=root.scrollTop;
   root.replaceChildren();
+  panel.replaceChildren();
+  lastFill=null;
+  lastWidth=0;
   if(!w){
     const message=document.createElement('p');
     message.className='xp-meter';
     message.textContent=storage.walletError?'Can’t load your XP balance. Check your connection and reload.':'Checking your XP balance…';
-    root.append(message);
+    panel.append(message);
     return;
   }
   const available=total-w.spent;
-  root.append(walletMeter(total,w.spent));
+  const meter=walletMeter(total,w.spent);
+  panel.append(meter);
+  lastFill=meter.querySelector('.xp-fill');
+  lastWidth=parseFloat(lastFill.style.width);
+  animateMeter(from);
   const grid=document.createElement('div');
   grid.className='reward-grid';
   root.append(grid);
@@ -236,7 +298,7 @@ export function shop(){
     b.className='reward-item';
     const ready=available>=cost;
     b.dataset.ready=String(ready);
-    b.disabled=!ready||redeeming;
+    b.disabled=!ready;
     const visual=document.createElement('span');
     visual.className='reward-visual';
     visual.setAttribute('aria-hidden','true');
@@ -263,4 +325,5 @@ export function shop(){
     grid.append(b);
   }
   root.append(purchaseHistory(w.history));
+  root.scrollTop=top;
 }

@@ -257,7 +257,7 @@ main{
 .page{min-height:0;overflow-y:auto;overscroll-behavior-y:contain}
 .page:not(#home){padding:20px var(--gutter) 30px}
 .page h2{margin-bottom:14px}
-#shop-content,#journal-content{padding:8px 0}
+#journal-content{padding:8px 0}
 #journal-content .reward-item p{font-weight:400;white-space:pre-wrap;margin-top:8px}
 
 #settings h3{font-size:1rem;margin:20px 0 10px}
@@ -287,7 +287,39 @@ main{
 }
 
 /* Year: one month per row, with one full-sized tap target per week. */
-#log{padding-top:8px}
+#log.page{padding-top:8px}
+#shop.page,#log.page{
+  display:grid;overflow:hidden;padding-bottom:0;
+  grid-template-rows:auto minmax(0,1fr);
+}
+#log.page{grid-template-rows:auto auto auto minmax(0,1fr)}
+#shop-content{min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);padding-top:8px}
+#entries,#rewards-scroll{
+  min-height:0;overflow-y:auto;overscroll-behavior-y:contain;
+  padding:2px 0 26px;scroll-padding-block:6px 16px;
+  scrollbar-width:thin;
+}
+#entries{grid-auto-rows:max-content;align-content:start}
+#rewards-scroll{overflow-anchor:none}
+#rewards-scroll:focus-visible,#entries:focus-visible{outline:2px solid #17765a;outline-offset:-2px}
+.xp-fill{transform-origin:left center}
+@media(max-height:620px){
+  .xp-meter{padding:9px 14px;margin-bottom:7px}
+  .xp-track{margin-top:10px;margin-bottom:26px}
+  .year-summary{padding:8px 6px;gap:6px 0}
+  .year-label{margin:10px 0 6px}
+  .year-nav{margin-bottom:6px}
+}
+@media(max-height:460px){
+  .xp-hint,.xp-meter small{display:none}
+  .year-summary{grid-template-columns:repeat(4,1fr);gap:3px 0}
+  .year-summary div{gap:0}
+  .year-summary strong{font-size:1rem}
+  .year-summary p{padding-top:3px}
+  #shop.page,#log.page{padding-top:3px}
+  .year-label{margin:5px 0}
+  .test-tools select,.test-tools button{height:36px}
+}
 .year-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .year-nav button{font-size:28px;width:48px;border-radius:12px;background:#e9eee5;line-height:1}
 #log .year-nav h2{margin:0;font-size:1.55rem;font-variant-numeric:tabular-nums}
@@ -390,6 +422,29 @@ main{
 .purchase-history time{display:block;font-size:.8125rem;margin-top:2px}
 .purchase-history li>span{white-space:nowrap;font-weight:650;font-variant-numeric:tabular-nums}
 
+.purchase-history li{gap:8px;padding:10px 10px 10px 14px}
+.purchase-history li>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.refund-button{
+  display:grid;place-items:center;flex:0 0 44px;min-height:44px;
+  color:#146147;border-radius:12px;background:#e6efe6;font-size:1.55rem;
+  line-height:1;
+}
+.refund-button:active{background:#cde1d3}
+.refund-button:focus-visible,#refund button:focus-visible{outline:3px solid #e47532;outline-offset:-3px}
+.receipt-flight .refund-button{visibility:hidden}
+#refund{
+  padding:20px;margin:auto;width:min(90vw,380px);max-height:90dvh;
+  border:0;border-radius:20px;color:#1d302d;background:var(--page-surface);
+}
+#refund::backdrop{background:#0b29266b}
+#refund-title{font-size:1.35rem;margin:0 0 10px}
+#refund-info{overflow-wrap:anywhere}
+#refund-cancel{border:1px solid #c4cec4;background:white}
+#refund-confirm{background:#17765a;color:white;flex:1.5}
+#refund button:disabled{opacity:.6}
+@media(prefers-reduced-motion:no-preference){
+  #refund[open]{animation:stride-tab-in 160ms ease-out}
+}
 /* The confirmation travels above the scroller; the real entry holds its place. */
 .receipt-flight{
   position:fixed;top:0;z-index:4;pointer-events:none;opacity:0;

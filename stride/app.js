@@ -22,7 +22,7 @@ function navigate(id){
   if(id==='home')checkDate();
   if(id==='log')year(add(monday(selected),3).getFullYear(),goHome);
   if(id==='journal')journal(goHome);
-  if(id==='shop')shop();
+  if(id==='shop')shop(true);
 
 }
 export function goHome(d){
