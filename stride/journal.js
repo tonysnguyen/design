@@ -1,4 +1,4 @@
-import {$,data,date,fmt,revision} from './core.js?v=20270102g';
+import {$,data,date,fmt,revision} from './core.js?v=20270102h';
 let rendered=-1;
 export function journal(goHome){
   if(rendered===revision)return;

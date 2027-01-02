@@ -1,4 +1,8 @@
-# Stride — GitHub Pages build
+# Stride — GitHub Pages build v.08
+
+After publishing, open Settings. The top right should read **Build v.08**, even while the app is connecting to Firebase. If the number is missing or different, check that the published stride/index.html is the one from this package. Upload the extracted contents directly into the existing stride/ directory, not a new nested folder. Keep the images/guides/ directory intact. Do not clear browser data to force an update, since that can disconnect the anonymous account.
+
+To test the new guides, select Week 2 (Jan 11) from the date range, tap Tuesday Jan 12, then the info button for Seated leg curl. Look for the photo, Watch demo and Open in YouTube.
 
 **January 4–April 4, 2027:** Tap the date range on Home to select a week. The program uses 13 fixed calendar weeks with three gym days per week and optional weekend run/walk suggestions. The original routine remains available outside this period. Old checkmarks, notes and XP are stored as before. The program is shared by both profiles, but their logs are separate. No new Firebase rules or data migration required.
 

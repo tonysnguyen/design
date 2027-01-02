@@ -1,9 +1,9 @@
-import {$,selected,add,monday,replaceData,hideReward} from './core.js?v=20270102g';
-import {render,show,checkDate,clearBurst,cancelFinish} from './home.js?v=20270102g';
-import {stopGuideVideo} from './technique.js?v=20270102g';
-import {year} from './year.js?v=20270102g';
-import {journal} from './journal.js';
-import {shop,settleReceipt} from './store.js?v=20270102g';
+import {$,selected,add,monday,replaceData,hideReward} from './core.js?v=20270102h';
+import {render,show,checkDate,clearBurst,cancelFinish} from './home.js?v=20270102h';
+import {stopGuideVideo} from './technique.js?v=20270102h';
+import {year} from './year.js?v=20270102h';
+import {journal} from './journal.js?v=20270102h';
+import {shop,settleReceipt} from './store.js?v=20270102h';
 const tabs=[...document.querySelectorAll('.bottom-bar button')];
 let activePage='home';
 function navigate(id){

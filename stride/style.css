@@ -495,3 +495,8 @@ main{
 @media(max-width:365px){.week-picker{gap:4px}#week-number{font-size:.72rem;padding:2px 5px}}
 .guide-media img{object-fit:contain}
 .guide-media button{background:#183e39}
+
+/* The release identifier is visible before sign-in and stays independent of the selected profile. */
+.settings-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#settings .settings-heading h2{margin:0}
+#build-version{color:#52615b;font-size:.875rem;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}

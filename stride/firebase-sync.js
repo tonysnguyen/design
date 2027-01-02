@@ -2,9 +2,9 @@ import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase
 import {getAuth,signInAnonymously} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,setDoc,onSnapshot,runTransaction} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 const app=initializeApp({apiKey:'AIzaSyCCKIvwJJ2J1rttV6O8QcPZqD4FxouVXhw',authDomain:'gym-tracker-d0369.firebaseapp.com',projectId:'gym-tracker-d0369',storageBucket:'gym-tracker-d0369.firebasestorage.app',messagingSenderId:'485768992392',appId:'1:485768992392:web:838670b66ef84cb217f13d'});
-import {$,storage,selected,today,key,earned} from './core.js?v=20270102g';
-import {loadRecords,goHome,refresh} from './app.js?v=20270102g';
-import {newReceipt,undoPurchase} from './wallet.js';
+import {$,storage,selected,today,key,earned} from './core.js?v=20270102h';
+import {loadRecords,goHome,refresh} from './app.js?v=20270102h';
+import {newReceipt,undoPurchase} from './wallet.js?v=20270102h';
 const profiles=new Map();
 let active, db, uid;
 function status(){

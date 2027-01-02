@@ -1,5 +1,5 @@
-import {$,reducedMotion} from './core.js?v=20270102g';
-import {trails} from './scenery.js';
+import {$,reducedMotion} from './core.js?v=20270102h';
+import {trails} from './scenery.js?v=20270102h';
 let stride,position,trailWeek,runnerX;
 function stopRun(){
   if(stride!=null)cancelAnimationFrame(stride);

@@ -1,4 +1,4 @@
-import {$,plans,names,date,today,add,day,monday,key,fmt,record,count,full,revision} from './core.js?v=20270102g';
+import {$,plans,names,date,today,add,day,monday,key,fmt,record,count,full,revision} from './core.js?v=20270102h';
 let lastView;
 function annualStats(y){
   let visits=0,runs=0,perfect=0,best=0,chain=0,xp=0;

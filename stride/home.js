@@ -1,8 +1,8 @@
-import {startDate,weekNumber,extraExercises} from './program.js?v=20270102g';
-import {addGuideMedia,stopGuideVideo} from './technique.js?v=20270102g';
-import {$,plans,planFor,runFor,schedule,weights,labels,names,today,add,day,monday,key,fmt,selected,selectDay,save,record,count,full,streak,reward,hideReward,reducedMotion} from './core.js?v=20270102g';
-import {moveRunner} from './runner.js';
-import {trails} from './scenery.js';
+import {startDate,weekNumber,extraExercises} from './program.js?v=20270102h';
+import {addGuideMedia,stopGuideVideo} from './technique.js?v=20270102h';
+import {$,plans,planFor,runFor,schedule,weights,labels,names,today,add,day,monday,key,fmt,selected,selectDay,save,record,count,full,streak,reward,hideReward,reducedMotion} from './core.js?v=20270102h';
+import {moveRunner} from './runner.js?v=20270102h';
+import {trails} from './scenery.js?v=20270102h';
 let burst;
 const opened=new Set();
 export function show(d){cancelFinish();selectDay(d);opened.clear();render();$('workout-scroll').scrollTop=0}

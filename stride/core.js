@@ -1,4 +1,4 @@
-import {makeProgram} from './program.js?v=20270102g';
+import {makeProgram} from './program.js?v=20270102h';
 export const $=id=>document.getElementById(id), mayo='https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/', cardio=['Treadmill warm-up','20 min · Easy run or walk','Walk for 5 minutes, then jog or walk for 10 at a comfortable pace. Finish with 5 minutes of easy walking. A bike or elliptical works too.'];
 export const plans={
 1:['Legs & glutes',cardio,['Seated leg press','Legs · 1 light set','Set your feet shoulder-width apart. Push slowly without locking your knees. Keep knees tracking over your feet as you return. Start with a light load for 8 controlled reps.',mayo+'leg-press/vid-20084684'],['Dumbbell carry','Core · 2 × 20 seconds','Walk on a clear, level path with a light dumbbell in each hand. Stay tall and keep your shoulders relaxed. Rest between carries.']],
