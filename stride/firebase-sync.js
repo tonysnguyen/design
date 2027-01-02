@@ -12,7 +12,7 @@ function status(){
   const msg=p.error || (!p.ready || !p.wallet?'Connecting to Firebase…':
     p.pending.size?'Saving changes…':p.offline||p.walletCached?'Offline or cached · Sync pending':'Synced with Firebase');
   $('notice').textContent=$('cloud-status').textContent=msg;
-  $('detail').inert=$('notes').disabled=!p.ready;
+  $('detail').inert=$('notes').disabled=!p.ready||!!p.error;
   storage.walletError=!!p.error;
 }
 function update(p,redraw=false){
@@ -28,7 +28,12 @@ function walletOf(s){
   return w;
 }
 function listen(p){
-  const fail=()=>{p.error='Read failed · Reload to retry';p.ready=false;update(p)};
+  const fail=(part,e)=>{
+    const code=typeof e?.code==='string'&&/^[a-z0-9-]+$/.test(e.code)?e.code:'unknown';
+    p.error=part+' failed ('+code+'). Sync paused.';
+    p.ready=false;
+    update(p);
+  };
   const opts={includeMetadataChanges:true};
   onSnapshot(collection(db,...p.base,'days'),opts,s=>{
     p.offline=s.metadata.fromCache;
@@ -46,19 +51,19 @@ function listen(p){
       }else p.days[id]=next;
       changed=true;
     }
-    p.ready=true;
+    if(!p.error)p.ready=true;
     update(p,changed);
-  },fail);
+  },e=>fail('Workout and journal read',e));
   onSnapshot(p.ref,opts,s=>{
     p.walletCached=s.metadata.fromCache;
     if(!s.metadata.hasPendingWrites){
       try{
         const w=walletOf(s);
         if(JSON.stringify(p.wallet)!==JSON.stringify(w))p.wallet=w;
-      }catch{fail();return}
+      }catch{fail('Wallet read',{code:'invalid-wallet'});return}
     }
     update(p);
-  },fail);
+  },e=>fail('Wallet read',e));
 }
 function select(person){
   if(active?.person===person)return;
@@ -76,7 +81,7 @@ function select(person){
 }
 function saveDay(id,dayRecord,field){
   const p=active;
-  if(!p?.ready)return;
+  if(!p?.ready||p.error)return;
   const record=field==='note'?{note:dayRecord.note??''}:{checks:Array.from(dayRecord.checks,Boolean)};
   const token=Symbol();
   p.pending.set(id,token);
@@ -108,11 +113,17 @@ async function spend(name,cost){
   }
   if(p.wallet.spent<=result.spent)p.wallet=result;
 }
-export async function connect(){
+export async function connect(step=()=>{}){
+  step('Starting Firebase Authentication');
   const auth=getAuth(app);
+  step('Checking this browser’s account');
   await auth.authStateReady();
-  if(!auth.currentUser)await signInAnonymously(auth);
+  if(!auth.currentUser){
+    step('Anonymous sign-in');
+    await signInAnonymously(auth);
+  }
   uid=auth.currentUser.uid;
+  step('Starting Firestore');
   db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
   storage.save=saveDay;
   storage.wallet=()=>active?.ready&&!active.error?active.wallet:null;
@@ -121,5 +132,6 @@ export async function connect(){
     select(b.dataset.person);
     $('home-button').focus({preventScroll:true});
   };
+  step('Reading Amy’s records');
   select('Amy');
 }
